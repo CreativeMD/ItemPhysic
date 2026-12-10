@@ -25,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import team.creative.itemphysic.ItemPhysic;
@@ -63,11 +64,11 @@ public abstract class ItemEntityMixin extends Entity implements ItemEntityExtend
     }
     
     @Override
-    protected void checkFallDamage(double height, boolean fall, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState onState, BlockPos pos) {
         var item = (ItemEntity) (Object) this;
-        if (fall && item.fallDistance > 0.0F && ItemPhysic.CONFIG.general.fallSounds)
-            item.playSound(SoundEvents.WOOL_FALL, Math.min(1F, (float) item.fallDistance / 10F), (float) Math.random() * 1F + 1);
-        super.checkFallDamage(height, fall, state, pos);
+        if (onGround && item.fallDistance > 0.0F && ItemPhysic.CONFIG.general.fallSounds)
+            item.playSound(SoundEvents.WOOL.fallSound().get(), Math.min(1F, (float) item.fallDistance / 10F), (float) Math.random() * 1F + 1);
+        super.checkFallDamage(onGround, onState, pos);
     }
     
     @Override
@@ -104,17 +105,22 @@ public abstract class ItemEntityMixin extends Entity implements ItemEntityExtend
             info.setReturnValue(true);
     }
     
-    @Inject(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;isInWater()Z"), require = 1)
-    public void updatePre(CallbackInfo info) {
+    /** used for neoforge */
+    @Redirect(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;getMaxHeightFluid()Lnet/minecraft/world/level/material/Fluid;"))
+    public Fluid getMaxHeightFluidRedirect(ItemEntity entity) {
         CommonPhysic.updatePre((ItemEntity) (Object) this, random);
+        return Fluids.EMPTY;
     }
     
-    @Redirect(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;isInWater()Z"), require = 1)
+    /** used for fabric */
+    @Redirect(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;isInWater()Z"))
     public boolean isInWaterRedirect(ItemEntity entity) {
+        CommonPhysic.updatePre((ItemEntity) (Object) this, random);
         return false;
     }
     
-    @Redirect(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;isInLava()Z"), require = 1)
+    /** used for fabric */
+    @Redirect(method = "tick()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;isInLava()Z"))
     public boolean isInLavaRedirect(ItemEntity entity) {
         return false;
     }

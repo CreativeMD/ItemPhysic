@@ -24,9 +24,9 @@ import team.creative.itemphysic.mixin.ItemEntityAccessor;
 
 public class CommonPhysic {
     
-    public static float getViscosity(Fluid fluid, Level level) {
+    public static double getViscosity(Fluid fluid, Level level) {
         if (fluid == null)
-            return 0;
+            return 1;
         return CreativeCore.loader().getFluidViscosityMultiplier(fluid, level);
     }
     
@@ -51,7 +51,7 @@ public class CommonPhysic {
                 else if (item.isInLava() && item.getFluidHeight(FluidTags.LAVA) > 0.1F)
                     ((ItemEntityAccessor) item).callSetUnderLavaMovement();
             } else {
-                float viscosity = CommonPhysic.getViscosity(((ItemEntityExtender) item).getFluid(), item.level());
+                double viscosity = CommonPhysic.getViscosity(((ItemEntityExtender) item).getFluid(), item.level());
                 item.setDeltaMovement(item.getDeltaMovement().multiply(1 / (1.2 * viscosity), 1, 1 / (1.2 * viscosity)));
             }
         }
@@ -68,7 +68,7 @@ public class CommonPhysic {
         }
         
         double force = -0.02D / Math.max(1, CommonPhysic.getViscosity(fluid, item.level()));
-        if (((ItemEntityExtender) item).canSwim() && !fluid.is(FluidTags.LAVA)) {
+        if (((ItemEntityExtender) item).canSwim() && !fluid.builtInRegistryHolder().is(FluidTags.LAVA)) {
             double maxSpeed = 0.1;
             if (item.getDeltaMovement().y < maxSpeed)
                 force = Math.min(item.getGravity(), maxSpeed - item.getDeltaMovement().y);
