@@ -56,7 +56,8 @@ public class DropPacket extends CreativePacket {
             float l = 0.02f * random.nextFloat();
             itemEntity.setDeltaMovement(-i * h * 0.3f + Math.cos(k) * l, -g * 0.3f + 0.1f + (random.nextFloat() - random.nextFloat()) * 0.1f, j * h * 0.3f + Math.sin(k) * l);
         }
-        itemEntity.setDeltaMovement(itemEntity.getDeltaMovement().scale(power * ItemPhysic.CONFIG.throwConfig.multiplierPerStage));
+        itemEntity.setDeltaMovement(itemEntity.getDeltaMovement().scale(Math.min(power,
+            ItemPhysic.CONFIG.throwConfig.maxStages) * ItemPhysic.CONFIG.throwConfig.multiplierPerStage));
         return itemEntity;
     }
     
