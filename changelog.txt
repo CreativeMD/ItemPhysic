@@ -1,3 +1,6 @@
+1.8.19
+Fixed drop packet could be modified to crash server (reported by Or Sahar)
+
 1.8.18
 Adapted to CreativeCore v2.14.22
 
